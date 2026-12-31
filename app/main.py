@@ -9,6 +9,7 @@ app = FastAPI(title="Local PDF RAG Chatbot API", version="1.0.0")
 upload_dir = Path(settings.data_dir) / "uploads"
 upload_dir.mkdir(parents=True, exist_ok=True)
 
+
 @app.get("/health")
 async def health():
     return {"status": "ok", "mode": "local-only"}
@@ -42,7 +43,14 @@ async def upload_pdf(file: UploadFile = File(...)):
 
 @app.get("/documents")
 async def get_documents():
-    return list_documents()
+    try:
+        return list_documents()
+    except Exception as e:
+        print("DOCUMENT LIST ERROR:", repr(e))
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
 
 @app.delete("/documents/{document_id}")
 async def remove_document(document_id: str):
